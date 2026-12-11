@@ -1,0 +1,42 @@
+name = "p2p-chat"
+main = "server/index.ts"
+compatibility_date = "2025-06-01"
+compatibility_flags = ["nodejs_compat"]
+
+# 前端构建产物由 Workers Static Assets 托管（免费、请求免费）
+# /api/* 先进 Worker，其余走静态资源
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+# 每个聊天房间一个 Durable Object（SQLite 后端）
+[[durable_objects.bindings]]
+name = "ROOM"
+class_name = "Room"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room"]
+
+# 每小时跑一次：清理过期留言 + 闲置房间
+[triggers]
+crons = ["15 * * * *"]
+
+# TURN 配置：凭据不再内置，必须自己配（见 README「部署前必须配自己的 TURN key」）
+#   不写 TURN_PROVIDERS      = "metered,cloudflare"（默认）
+#   TURN_PROVIDERS = "cloudflare" = 只用 Cloudflare TURN（需 secret）
+#   TURN_PROVIDERS = "metered"    = 只用 Metered（需 secret）；Open Relay 配好 OPENRELAY_API_KEY 后也写这里
+#   TURN_PROVIDERS = ""           = 只用 Cloudflare STUN，仓库和接口里没有任何凭据
+#   TURN_ENABLED = "false"        = 总开关，一律只发 STUN
+# 写谁 = 用谁：不写哪家，哪家的条目不下发。顺序只决定条目在 iceServers 里的先后，浏览器不按它选路。
+# 某家没配 key、调用失败或被 TURN_STOP_GB 熔断，自动落到下一家。
+#
+# 密钥用 `npx wrangler secret put <名字>` 存，不要写进 [vars]（[vars] 明文进仓库）。
+# 应用名、key ID、账号 ID 不是密钥，可以放 [vars]：
+# [vars]
+# TURN_PROVIDERS = "metered,cloudflare"
+# METERED_APP_NAME = "你的应用名"
+# METERED_REGION = "global"
+# TURN_KEY_ID = "你的TURN_KEY_ID"
+# CF_ACCOUNT_ID = "你的账号ID"   # 配套 secret CF_API_TOKEN（Account Analytics 权限），启用 TURN_STOP_GB 熔断

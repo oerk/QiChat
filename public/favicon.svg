@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <!-- 圆角方块底 -->
+  <rect x="10" y="10" width="180" height="180" rx="42" fill="#1f2430"/>
+
+  <!-- 信封主体 -->
+  <rect x="48" y="66" width="104" height="72" rx="10" fill="none" stroke="#f2f4f8" stroke-width="7"/>
+
+  <!-- 信封折线（V 形封口） -->
+  <path d="M48 72 L100 112 L152 72" fill="none" stroke="#f2f4f8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- 隐藏斜杠（匿名/不可见） -->
+  <line x1="58" y1="146" x2="142" y2="58" stroke="#4fd1c5" stroke-width="9" stroke-linecap="round"/>
+
+  <!-- 封缄小圆点 -->
+  <circle cx="100" cy="132" r="6" fill="#4fd1c5"/>
+</svg>
